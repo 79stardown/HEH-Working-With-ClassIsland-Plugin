@@ -1,6 +1,6 @@
 # HWWCIP · 桓月考试助手联动
 
-版本：**0.0.1** · 代号 **Aha（阿哈）**
+版本：**0.0.1.0** · 代号 **Aha（阿哈）**
 
 独立仓库：<https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin>
 

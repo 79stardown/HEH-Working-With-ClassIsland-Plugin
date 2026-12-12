@@ -79,7 +79,7 @@ public sealed class HwwcipSettingsPage : SettingsPageBase
             Footer = _examModeSwitch
         };
 
-        var aboutVersion = typeof(HwwcipSettingsPage).Assembly.GetName().Version?.ToString(3) ?? "0.0.1";
+        var aboutVersion = typeof(HwwcipSettingsPage).Assembly.GetName().Version?.ToString(4) ?? "0.0.1.0";
         var aboutExpander = new SettingsExpander
         {
             Header = "关于 HWWCIP",
