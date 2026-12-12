@@ -1,27 +1,35 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
+using FluentAvalonia.UI.Controls;
 
 namespace HWWCIP;
 
 [SettingsPageInfo("hwwcip.settings", "HWWCIP 联动", "\uE71D", "\uE71D")]
 public sealed class HwwcipSettingsPage : SettingsPageBase
 {
+    private const string RepositoryUrl = "https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin";
+    private const string LicenseUrl = RepositoryUrl + "/blob/main/LICENSE";
+    private const string Codename = "Aha（阿哈）";
+
     private readonly HwwcipSettingsService _settings;
     private readonly TextBox _pathBox = new()
     {
         Watermark = @"例如 C:\Program Files\ExamHelper\ExamHelper.exe",
-        HorizontalAlignment = HorizontalAlignment.Stretch
+        Width = 320
     };
     private readonly ToggleSwitch _examModeSwitch = new()
     {
-        OnContent = "已开启",
-        OffContent = "已关闭"
+        OnContent = "开",
+        OffContent = "关",
+        VerticalAlignment = VerticalAlignment.Center
     };
 
     public HwwcipSettingsPage(HwwcipSettingsService settings)
@@ -32,17 +40,10 @@ public sealed class HwwcipSettingsPage : SettingsPageBase
 
         var browseButton = new Button
         {
-            Content = "选择考试助手",
-            Margin = new Thickness(8, 0, 0, 0)
+            Content = "选择",
+            Margin = new Thickness(6, 0, 0, 0)
         };
         browseButton.Click += OnBrowseClick;
-
-        var pathPanel = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Children = { _pathBox, browseButton }
-        };
-        Grid.SetColumn(browseButton, 1);
 
         _pathBox.LostFocus += (_, _) =>
         {
@@ -55,55 +56,91 @@ public sealed class HwwcipSettingsPage : SettingsPageBase
             _settings.Save();
         };
 
-        var examModePanel = new StackPanel
+        var pathFooter = new StackPanel
         {
-            Spacing = 4,
-            Children =
-            {
-                _examModeSwitch,
-                new TextBlock
-                {
-                    Text = "考试模式：开启后，从第一场考试开始到当天最后一场考试结束，临时关闭 ClassIsland 的所有提醒；两场考试之间也保持关闭，开考前和最后一场结束后恢复。",
-                    FontSize = 12,
-                    Opacity = 0.7,
-                    TextWrapping = TextWrapping.Wrap
-                }
-            }
+            Orientation = Orientation.Horizontal,
+            Spacing = 0,
+            Children = { _pathBox, browseButton }
         };
+
+        var pathExpander = new SettingsExpander
+        {
+            Header = "考试助手路径",
+            Description = "考试助手已经在运行时，自动化行动会直接唤醒现有实例；仅在从关闭状态启动时需要填写 ExamHelper.exe 路径。",
+            IconSource = new SymbolIconSource { Symbol = Symbol.OpenFile },
+            Footer = pathFooter
+        };
+
+        var examModeExpander = new SettingsExpander
+        {
+            Header = "考试模式",
+            Description = "开启后，从第一场考试开始到当天最后一场考试结束，临时关闭 ClassIsland 的所有提醒；两场考试之间也保持关闭，开考前和最后一场结束后恢复。",
+            IconSource = new SymbolIconSource { Symbol = Symbol.Clock },
+            Footer = _examModeSwitch
+        };
+
+        var aboutVersion = typeof(HwwcipSettingsPage).Assembly.GetName().Version?.ToString(3) ?? "0.0.1";
+        var aboutExpander = new SettingsExpander
+        {
+            Header = "关于 HWWCIP",
+            Description = $"版本 {aboutVersion} · {Codename}",
+            IconSource = new SymbolIconSource { Symbol = Symbol.Help },
+            IsExpanded = true
+        };
+        aboutExpander.Items.Add(new SettingsExpanderItem
+        {
+            Content = "仓库",
+            Description = "github.com/79stardown/HEH-Working-With-ClassIsland-Plugin",
+            Footer = CreateHyperlinkButton("打开仓库", RepositoryUrl)
+        });
+        aboutExpander.Items.Add(new SettingsExpanderItem
+        {
+            Content = "开源协议",
+            Description = "MIT License",
+            Footer = CreateHyperlinkButton("查看许可", LicenseUrl)
+        });
+
+        var container = new StackPanel
+        {
+            Spacing = 8,
+            Children = { pathExpander, examModeExpander, aboutExpander }
+        };
+        container.Classes.Add("settings-container");
+        container.Classes.Add("animated-intro");
 
         Content = new ScrollViewer
         {
-            Content = new StackPanel
-            {
-                Spacing = 16,
-                Margin = new Thickness(4),
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "HWWCIP · 桓月考试助手联动",
-                        FontSize = 24,
-                        FontWeight = Avalonia.Media.FontWeight.SemiBold
-                    },
-                    new TextBlock
-                    {
-                        Text = "考试助手已经在运行时，「启动考试助手全屏」会直接唤醒现有实例，不需要填写路径；仅在需要从关闭状态启动时填写 ExamHelper.exe 路径。",
-                        TextWrapping = TextWrapping.Wrap,
-                        Opacity = 0.75
-                    },
-                    new TextBlock { Text = "考试助手路径" },
-                    pathPanel,
-                    new Border
-                    {
-                        Height = 1,
-                        Background = Avalonia.Media.Brushes.Gray,
-                        Opacity = 0.25
-                    },
-                    new TextBlock { Text = "考试模式" },
-                    examModePanel
-                }
-            }
+            Content = container,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
+    }
+
+    private static HyperlinkButton CreateHyperlinkButton(string text, string url)
+    {
+        var button = new HyperlinkButton
+        {
+            Content = text,
+            Padding = new Thickness(4, 0, 4, 0)
+        };
+        button.Click += (_, _) => OpenUrl(url);
+        return button;
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // 浏览器启动失败不影响插件设置。
+        }
     }
 
     private async void OnBrowseClick(object? sender, RoutedEventArgs e)

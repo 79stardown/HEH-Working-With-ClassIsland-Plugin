@@ -4,5 +4,5 @@ description: 将 ClassIsland 当前日程通过本机接口提供给桓月的考
 entranceAssembly: HWWCIP.dll
 url: https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin
 apiVersion: 2.0.0.0
-version: 1.2.1.0
+version: 0.0.1.0
 author: 79stardown

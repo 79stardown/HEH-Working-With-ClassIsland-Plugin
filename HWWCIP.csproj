@@ -10,7 +10,7 @@
     <GenerateHashSummary>false</GenerateHashSummary>
     <AssemblyName>HWWCIP</AssemblyName>
     <RootNamespace>HWWCIP</RootNamespace>
-    <Version>1.2.1</Version>
+    <Version>0.0.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
